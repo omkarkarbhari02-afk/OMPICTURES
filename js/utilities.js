@@ -1,0 +1,17 @@
+window.OMOS=window.OMOS||{};
+OMOS.money=n=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format((Number(n)||0)/100);
+OMOS.rupees=n=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(Number(n)||0);
+OMOS.paise=n=>Math.round((Number(n)||0)*100);
+OMOS.escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+OMOS.date=s=>s?new Date(s).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"—";
+OMOS.toast=msg=>{const el=document.createElement("div");el.className="toast";el.textContent=msg;document.getElementById("toast-region").append(el);setTimeout(()=>el.remove(),3500);};
+OMOS.phone=s=>String(s||"").replace(/\D/g,"").replace(/^0/,"").replace(/^91/,"");
+OMOS.wa=(phone,msg)=>"https://wa.me/91"+OMOS.phone(phone)+"?text="+encodeURIComponent(msg);
+OMOS.fill=(template,lead)=>template.replace(/\{(business_name|city|category|sender_name)\}/g,(_,k)=>({business_name:lead.businessName||"",city:lead.city||"",category:lead.category||"",sender_name:OMOS.DB.state.settings.ownerName||"OM PICTURES"}[k]));
+OMOS.qr=(target,text,size=180)=>{target.innerHTML="";if(window.QRCode)new QRCode(target,{text,width:size,height:size,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});else target.textContent="QR library unavailable";};
+OMOS.download=(name,content,type="text/plain")=>{const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);};
+OMOS.confirmDelete=label=>confirm("Delete "+label+"? This action cannot be undone.");
+OMOS.utrValid=s=>/^\d{12}$/.test(String(s||""));
+OMOS.newRef=()=> "INV-"+Math.floor(100000+Math.random()*900000);
+OMOS.upiUri=(amount,ref,note)=>{const s=OMOS.DB.state.settings;const p=new URLSearchParams({pa:s.upiId||"",pn:s.payeeName||s.brandName||"OM PICTURES",am:Number(amount).toFixed(2),cu:"INR",tr:ref,tn:note||ref});return "upi://pay?"+p.toString();};
+OMOS.downloadCSV=(name,rows)=>{const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");OMOS.download(name,csv,"text/csv");};
